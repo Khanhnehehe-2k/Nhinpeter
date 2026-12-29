@@ -1,0 +1,1168 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AUTO CƯỢC BẢO KHANH</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/blueimp-md5/2.19.0/js/md5.min.js"></script>
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap');
+  :root { --gold: linear-gradient(135deg,#f3e5ab 0%,#d4af37 50%,#997a15 100%); }
+  * { box-sizing: border-box; font-family: 'Inter', -apple-system, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; outline: none; }
+  body { margin:0; padding:0; overflow:hidden; height:100vh; width:100vw; color:#f3f4f6; background:radial-gradient(circle at 50% 0%, #1c1e24 0%, #0a0a0c 60%, #050506 100%); }
+  .hidden { display:none !important; }
+  @keyframes fadeBlurIn { 0%{opacity:0;filter:blur(16px);transform:scale(.92) translateY(12px);} 100%{opacity:1;filter:blur(0);transform:scale(1) translateY(0);} }
+  @keyframes pulseBtn { 0%,100%{box-shadow:0 10px 30px rgba(212,175,55,.4),0 0 30px rgba(212,175,55,.3);} 50%{box-shadow:0 10px 40px rgba(212,175,55,.7),0 0 50px rgba(212,175,55,.5);} }
+  @keyframes pulseTai { 0%,100%{border-color:#00ff66;box-shadow:0 0 16px rgba(0,255,102,.5);} 50%{border-color:rgba(0,255,102,.5);box-shadow:0 0 6px rgba(0,255,102,.2);} }
+  @keyframes pulseXiu { 0%,100%{border-color:#ff3b3b;box-shadow:0 0 16px rgba(255,59,59,.5);} 50%{border-color:rgba(255,59,59,.5);box-shadow:0 0 6px rgba(255,59,59,.2);} }
+  @keyframes shimmer { 0%,100%{background-position:0% 50%;} 50%{background-position:100% 50%;} }
+  @keyframes flashToast { 0%,100%{opacity:1;} 50%{opacity:.75;} }
+
+  /* LOGIN */
+  #login-screen { position:fixed; inset:0; z-index:1000; display:flex; align-items:center; justify-content:center; padding:20px; background:radial-gradient(circle at 50% 0%, #1c1e24 0%, #0a0a0c 60%, #050506 100%); }
+  .login-card { width:100%; max-width:400px; background:linear-gradient(160deg,#1b1d22 0%,#101114 100%); border:1.5px solid rgba(212,175,55,.4); border-radius:24px; padding:32px 26px; text-align:center; box-shadow:0 25px 70px rgba(0,0,0,.9); animation:fadeBlurIn .7s cubic-bezier(.16,1,.3,1); }
+  .logo { font-size:22px; font-weight:900; letter-spacing:2px; background:var(--gold); background-size:200% 200%; animation:shimmer 4s ease infinite; -webkit-background-clip:text; -webkit-text-fill-color:transparent; margin-bottom:8px; }
+  .subtitle { font-size:11px; color:#9ca3af; margin-bottom:24px; text-transform:uppercase; letter-spacing:1.5px; font-weight:800; }
+  .input { width:100%; padding:14px 16px; margin-bottom:12px; background:#111215; border:1.5px solid rgba(255,255,255,.12); border-radius:14px; color:#f3f4f6; font-size:14px; font-weight:600; transition:.25s; }
+  .input:focus { border-color:#d4af37; box-shadow:0 0 20px rgba(212,175,55,.18); }
+  .btn-primary { width:100%; padding:15px; background:var(--gold); background-size:200% 200%; border:none; border-radius:14px; color:#1a1a1a; font-size:14px; font-weight:900; text-transform:uppercase; letter-spacing:1px; cursor:pointer; animation:pulseBtn 2.5s ease infinite; margin-top:6px; transition:.2s; }
+  .btn-primary:active { transform:scale(.98); }
+  .status { margin-top:14px; font-size:12px; font-weight:700; color:#9ca3af; min-height:20px; }
+  .status.error { color:#ff3b3b; }
+  .status.ok { color:#00ff66; }
+  .hint { margin-top:16px; font-size:10.5px; color:#6b7280; line-height:1.5; }
+
+  /* GAME */
+  #game-screen { position:fixed; inset:0; z-index:100; background:#000; }
+  #game-frame { width:100%; height:100%; border:none; display:block; }
+  #start-btn { position:fixed; top:90px; left:50%; transform:translate(-50%,0); z-index:500; padding:16px 42px; background:var(--gold); background-size:200% 200%; border:2px solid rgba(255,255,255,.3); border-radius:50px; color:#1a1a1a; font-size:16px; font-weight:900; letter-spacing:2px; text-transform:uppercase; cursor:pointer; display:flex; align-items:center; gap:10px; box-shadow:0 15px 40px rgba(212,175,55,.5); transition:.2s; }
+  #start-btn i { font-size:20px; }
+  #start-btn:active { transform:translate(-50%,0) scale(.96); }
+
+  /* GEAR */
+  #gear-btn { position:fixed; top:14px; left:14px; z-index:500; width:44px; height:44px; border-radius:50%; background:linear-gradient(145deg,#272930,#121316); border:1.5px solid rgba(212,175,55,.45); color:#f3d06b; display:flex; align-items:center; justify-content:center; font-size:17px; cursor:pointer; box-shadow:0 8px 24px rgba(0,0,0,.75); transition:.2s; }
+  #gear-btn:hover { border-color:#d4af37; }
+  #gear-btn.active i { transform:rotate(90deg); }
+  #gear-btn i { transition:transform .35s; }
+
+  /* GEAR MENU */
+  #gear-menu { position:fixed; top:66px; left:14px; z-index:499; width:290px; max-height:calc(100vh - 90px); overflow-y:auto; background:rgba(16,17,21,.97); backdrop-filter:blur(20px); border:1px solid rgba(255,255,255,.14); border-radius:18px; padding:14px; box-shadow:0 20px 50px rgba(0,0,0,.85); animation:fadeBlurIn .25s ease-out; }
+  #gear-menu::-webkit-scrollbar { width:3px; }
+  #gear-menu::-webkit-scrollbar-thumb { background:rgba(255,255,255,.2); border-radius:4px; }
+  .menu-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid rgba(255,255,255,.08); }
+  .menu-title { font-size:11px; font-weight:800; color:#f3d06b; text-transform:uppercase; letter-spacing:1px; }
+  .close-btn { width:24px; height:24px; border-radius:50%; background:rgba(239,68,68,.15); border:1px solid rgba(239,68,68,.35); color:#ff8888; font-size:11px; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:.2s; }
+  .close-btn:hover { background:rgba(239,68,68,.3); color:#fff; }
+  .menu-label { font-size:10px; font-weight:800; color:#9ca3af; text-transform:uppercase; margin:12px 0 6px; letter-spacing:.5px; }
+  .menu-item { display:flex; justify-content:space-between; align-items:center; padding:8px 0; font-size:12px; color:#d1d5db; font-weight:700; border-bottom:1px solid rgba(255,255,255,.06); }
+  .toggle { background:rgba(107,114,128,.3); border:1px solid rgba(255,255,255,.15); color:#9ca3af; padding:4px 14px; border-radius:8px; font-size:10px; font-weight:800; cursor:pointer; transition:.2s; }
+  .toggle.on { background:rgba(0,255,102,.2); border-color:#00ff66; color:#00ff66; }
+  .strategy-row { display:grid; grid-template-columns:repeat(3,1fr); gap:5px; margin-bottom:8px; }
+  .str-btn { padding:8px 4px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.1); border-radius:8px; color:#9ca3af; font-size:10.5px; font-weight:800; cursor:pointer; transition:.2s; }
+  .str-btn.active { background:rgba(16,185,129,.2); border-color:#10b981; color:#00ff66; }
+
+  /* MONEY INPUT */
+  .money-input { width:100%; padding:10px 12px; background:#111215; border:1.5px solid rgba(212,175,55,.3); border-radius:10px; color:#00ff66; font-family:'JetBrains Mono',monospace; font-size:14px; font-weight:800; text-align:center; margin-bottom:6px; transition:.2s; }
+  .money-input:focus { border-color:#00ff66; box-shadow:0 0 15px rgba(0,255,102,.2); }
+  .quick-row { display:grid; grid-template-columns:repeat(5,1fr); gap:4px; margin-bottom:8px; }
+  .quick-btn { padding:6px 2px; background:rgba(212,175,55,.1); border:1px solid rgba(212,175,55,.3); border-radius:7px; color:#f3d06b; font-size:10px; font-weight:800; cursor:pointer; transition:.15s; }
+  .quick-btn:hover { background:rgba(212,175,55,.25); color:#fff; }
+  .quick-btn:active { transform:scale(.95); }
+
+  /* STOP GROUP */
+  .stop-group { background:rgba(0,0,0,.4); border-radius:10px; padding:10px; margin-bottom:8px; }
+  .stop-item { margin-bottom:8px; }
+  .stop-item:last-child { margin-bottom:0; }
+  .stop-label { display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; }
+  .stop-label-text { font-size:10.5px; color:#d1d5db; font-weight:700; }
+  .stop-label-icon { font-size:12px; }
+  .stop-label-icon.sw { color:#00ff66; }
+  .stop-label-icon.sl { color:#ff3b3b; }
+
+  /* ============ AI PANEL — COMPACT ============ */
+  #ai-panel { position:fixed; top:14px; right:14px; z-index:500; width:235px; background:linear-gradient(155deg,rgba(26,28,34,.97) 0%,rgba(13,14,17,.98) 100%); backdrop-filter:blur(18px); border:1.5px solid rgba(212,175,55,.35); border-radius:16px; padding:10px 11px; box-shadow:0 16px 40px rgba(0,0,0,.85); transition:border-color .3s,box-shadow .3s; }
+  #ai-panel.pred-tai { animation:pulseTai 1.4s infinite ease-in-out; }
+  #ai-panel.pred-xiu { animation:pulseXiu 1.4s infinite ease-in-out; }
+
+  .ai-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; padding-bottom:6px; border-bottom:1px solid rgba(255,255,255,.08); }
+  .ai-tag { font-size:9.5px; font-weight:900; color:#f3d06b; background:rgba(212,175,55,.15); border:1px solid rgba(212,175,55,.35); padding:2px 7px; border-radius:6px; letter-spacing:.5px; }
+  .ai-right { display:flex; align-items:center; gap:4px; }
+  .ai-session { font-family:'JetBrains Mono',monospace; font-size:9.5px; font-weight:800; color:#d1d5db; }
+  .mini-close-btn { width:20px; height:20px; border-radius:50%; background:rgba(239,68,68,.15); border:1px solid rgba(239,68,68,.35); color:#ff8888; font-size:9px; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:.2s; }
+  .mini-close-btn:hover { background:rgba(239,68,68,.3); color:#fff; }
+
+  .ai-pred { font-size:28px; font-weight:900; letter-spacing:2px; text-align:center; line-height:1; margin:3px 0 1px; text-transform:uppercase; }
+  .ai-pred.tai { color:#00ff66; text-shadow:0 0 16px rgba(0,255,102,.6); }
+  .ai-pred.xiu { color:#ff3b3b; text-shadow:0 0 16px rgba(255,59,59,.6); }
+  .ai-pred.wait { font-size:14px; color:#9ca3af; letter-spacing:1px; }
+
+  .ai-conf-row { display:flex; justify-content:center; align-items:center; gap:6px; margin-bottom:5px; }
+  .ai-conf { font-family:'JetBrains Mono',monospace; font-size:11.5px; font-weight:800; color:#f3d06b; }
+  .ai-mode { font-size:8.5px; font-weight:800; padding:2px 6px; border-radius:5px; text-transform:uppercase; letter-spacing:.3px; }
+  .ai-mode.follow { background:rgba(0,255,102,.14); color:#00ff66; border:1px solid rgba(0,255,102,.35); }
+  .ai-mode.reversal { background:rgba(255,165,0,.2); color:#ffa500; border:1px solid rgba(255,165,0,.5); }
+  .ai-mode.caution { background:rgba(212,175,55,.16); color:#f3d06b; border:1px solid rgba(212,175,55,.4); }
+
+  .ai-reason { font-size:9px; color:#9ca3af; text-align:center; padding:4px 6px; background:rgba(0,0,0,.4); border-radius:6px; line-height:1.35; min-height:18px; margin-bottom:6px; font-style:italic; overflow:hidden; text-overflow:ellipsis; }
+
+  /* STATS GRID — 6 ô gọn */
+  .ai-stats-compact { display:grid; grid-template-columns:1fr 1fr 1fr; gap:3px; margin-bottom:6px; }
+  .stat-mini { display:flex; flex-direction:column; align-items:center; padding:4px 2px; background:rgba(255,255,255,.04); border-radius:6px; }
+  .stat-mini-label { font-size:7.5px; color:#9ca3af; font-weight:700; text-transform:uppercase; margin-bottom:1px; }
+  .stat-mini-val { font-family:'JetBrains Mono',monospace; font-size:10.5px; font-weight:800; color:#f3d06b; }
+  .stat-mini-val.win { color:#00ff66; }
+  .stat-mini-val.lose { color:#ff3b3b; }
+
+  /* PNL DETAIL BOX */
+  .ai-pnl-detail { padding:7px 9px; background:rgba(0,0,0,.5); border-radius:8px; border:1px solid rgba(255,255,255,.07); margin-bottom:6px; }
+  .pnl-title { font-size:8.5px; color:#9ca3af; font-weight:800; text-transform:uppercase; letter-spacing:.5px; margin-bottom:4px; display:flex; justify-content:space-between; align-items:center; }
+  .pnl-title .net-badge { font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:900; padding:1px 7px; border-radius:5px; }
+  .pnl-title .net-badge.positive { color:#00ff66; background:rgba(0,255,102,.15); }
+  .pnl-title .net-badge.negative { color:#ff3b3b; background:rgba(255,59,59,.15); }
+  .pnl-title .net-badge.neutral { color:#9ca3af; background:rgba(156,163,175,.15); }
+
+  .pnl-row { display:flex; justify-content:space-between; align-items:center; padding:2px 0; font-size:10px; }
+  .pnl-row-label { display:flex; align-items:center; gap:4px; color:#9ca3af; font-weight:700; }
+  .pnl-row-value { font-family:'JetBrains Mono',monospace; font-size:10.5px; font-weight:800; }
+  .pnl-row-value.win { color:#00ff66; }
+  .pnl-row-value.lose { color:#ff3b3b; }
+  .pnl-row-count { font-size:8.5px; color:#6b7280; font-weight:600; margin-left:3px; }
+
+  /* PROGRESS */
+  .stop-progress-group { display:flex; flex-direction:column; gap:4px; }
+  .progress-row { display:flex; flex-direction:column; gap:1px; }
+  .progress-text-row { display:flex; justify-content:space-between; font-size:8px; font-family:'JetBrains Mono',monospace; font-weight:700; }
+  .progress-text-row.sw { color:#00ff66; }
+  .progress-text-row.sl { color:#ff3b3b; }
+  .progress-bar-bg { width:100%; height:4px; background:rgba(255,255,255,.08); border-radius:2px; overflow:hidden; }
+  .progress-fill { height:100%; width:0%; border-radius:2px; transition:width .4s ease; }
+  .progress-fill.sw { background:linear-gradient(90deg,#00ff66,#00cc52); }
+  .progress-fill.sl { background:linear-gradient(90deg,#ff3b3b,#cc2020); }
+  .progress-fill.warn { animation:shimmer 1.2s ease infinite; background-size:200% 200%; }
+
+  /* MINI PANEL */
+  #ai-mini { position:fixed; top:14px; right:14px; z-index:499; padding:8px 14px; background:linear-gradient(155deg,rgba(26,28,34,.97) 0%,rgba(13,14,17,.98) 100%); backdrop-filter:blur(18px); border:1.5px solid rgba(212,175,55,.4); border-radius:12px; box-shadow:0 12px 30px rgba(0,0,0,.8); cursor:pointer; display:flex; align-items:center; gap:8px; transition:.2s; }
+  #ai-mini:hover { border-color:#d4af37; }
+  #ai-mini.pred-tai { border-color:#00ff66; box-shadow:0 0 20px rgba(0,255,102,.5); }
+  #ai-mini.pred-xiu { border-color:#ff3b3b; box-shadow:0 0 20px rgba(255,59,59,.5); }
+  #ai-mini .mini-tag { font-size:11px; }
+  #ai-mini .mini-pred { font-size:14px; font-weight:900; letter-spacing:1px; }
+  #ai-mini .mini-pred.tai { color:#00ff66; }
+  #ai-mini .mini-pred.xiu { color:#ff3b3b; }
+  #ai-mini .mini-conf { font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:800; color:#f3d06b; }
+  #ai-mini .mini-pnl { font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:800; padding:1px 5px; border-radius:4px; }
+  #ai-mini .mini-pnl.positive { color:#00ff66; background:rgba(0,255,102,.15); }
+  #ai-mini .mini-pnl.negative { color:#ff3b3b; background:rgba(255,59,59,.15); }
+  #ai-mini .mini-pnl.neutral { color:#9ca3af; background:rgba(156,163,175,.15); }
+
+  #balance-display { position:fixed; top:14px; left:70px; z-index:499; padding:7px 14px; background:rgba(16,17,21,.95); border:1px solid rgba(212,175,55,.3); border-radius:11px; font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:800; color:#f3d06b; box-shadow:0 8px 20px rgba(0,0,0,.7); }
+  #balance-display i { color:#00ff66; margin-right:4px; }
+
+  /* TOAST */
+  #toast { position:fixed; top:50%; left:50%; transform:translate(-50%,-50%) scale(.9); z-index:20000; padding:20px 30px; background:linear-gradient(160deg,#1b1d22 0%,#101114 100%); border:2px solid #ffa500; border-radius:16px; color:#fff; font-size:14px; font-weight:800; text-align:center; box-shadow:0 25px 70px rgba(0,0,0,.95),0 0 40px rgba(255,165,0,.5); opacity:0; pointer-events:none; transition:.3s; max-width:340px; }
+  #toast.show { opacity:1; transform:translate(-50%,-50%) scale(1); animation:flashToast 1s ease-in-out infinite; }
+  #toast.win { border-color:#00ff66; box-shadow:0 25px 70px rgba(0,0,0,.95),0 0 40px rgba(0,255,102,.5); }
+  #toast.lose { border-color:#ff3b3b; box-shadow:0 25px 70px rgba(0,0,0,.95),0 0 40px rgba(255,59,59,.5); }
+  #toast .toast-title { font-size:16px; margin-bottom:6px; }
+  #toast .toast-amount { font-family:'JetBrains Mono',monospace; font-size:20px; color:#f3d06b; margin:8px 0; }
+  #toast .toast-sub { font-size:11px; color:#9ca3af; font-weight:600; margin-top:6px; }
+
+  .btn-danger { width:100%; padding:10px; margin-top:10px; background:rgba(239,68,68,.15); border:1px solid rgba(239,68,68,.4); color:#ff8888; border-radius:10px; font-size:11px; font-weight:800; text-transform:uppercase; cursor:pointer; transition:.2s; }
+  .btn-danger:hover { background:rgba(239,68,68,.25); }
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="logo"><i class="fas fa-dragon"></i> AUTO CƯỢC BẢO KHANH</div>
+    <div class="subtitle">Đăng nhập để bắt đầu quét</div>
+    <input id="login-user" class="input" placeholder="Tài khoản game" autocomplete="username">
+    <input id="login-pass" class="input" type="password" placeholder="Mật khẩu" autocomplete="current-password">
+    <button id="login-btn" class="btn-primary" onclick="APP.doLogin()">
+      <i class="fas fa-sign-in-alt"></i> ĐĂNG NHẬP & QUÉT
+    </button>
+    <div id="login-status" class="status"></div>
+    <div class="hint">⚠️ Nếu lỗi CORS, mở bằng Chrome có extension Allow CORS</div>
+  </div>
+</div>
+
+<!-- GAME -->
+<div id="game-screen" class="hidden">
+  <iframe id="game-frame" src="https://lc79b.bet" allow="clipboard-write"></iframe>
+  <button id="start-btn" onclick="APP.startBot()" style="display:none;"><i class="fas fa-play"></i> BẮT ĐẦU QUÉT</button>
+  <div id="balance-display" class="hidden"><i class="fas fa-wallet"></i> <span id="balance-amount">0</span></div>
+  <button id="gear-btn" onclick="APP.toggleGear()"><i class="fas fa-cog"></i></button>
+
+  <!-- GEAR MENU -->
+  <div id="gear-menu" class="hidden">
+    <div class="menu-header">
+      <span class="menu-title">⚙ CÀI ĐẶT BẢO KHANH</span>
+      <button class="close-btn" onclick="APP.closeGear()"><i class="fas fa-times"></i></button>
+    </div>
+
+    <div class="menu-item">
+      <span>⚡ Auto Bet</span>
+      <button id="toggle-auto" class="toggle" onclick="APP.toggleAuto()">OFF</button>
+    </div>
+    <div class="menu-item">
+      <span>💸 X2 (Martingale)</span>
+      <button id="toggle-x2" class="toggle" onclick="APP.toggleX2()">OFF</button>
+    </div>
+
+    <div class="menu-label">🎯 Chiến lược</div>
+    <div class="strategy-row">
+      <button class="str-btn" data-s="SAFE" onclick="APP.setStrategy('SAFE')">An toàn</button>
+      <button class="str-btn active" data-s="NORMAL" onclick="APP.setStrategy('NORMAL')">Cân bằng</button>
+      <button class="str-btn" data-s="RISK" onclick="APP.setStrategy('RISK')">Mạo hiểm</button>
+    </div>
+
+    <div class="menu-label">💵 Số tiền đặt cược</div>
+    <div class="quick-row">
+      <button class="quick-btn" onclick="APP.setBetBase(5000)">5K</button>
+      <button class="quick-btn" onclick="APP.setBetBase(10000)">10K</button>
+      <button class="quick-btn" onclick="APP.setBetBase(20000)">20K</button>
+      <button class="quick-btn" onclick="APP.setBetBase(50000)">50K</button>
+      <button class="quick-btn" onclick="APP.setBetBase(100000)">100K</button>
+    </div>
+    <input id="input-bet" class="money-input" type="text" inputmode="numeric" value="10.000" placeholder="10.000" oninput="APP.formatMoneyInput(this)" onchange="APP.setBetBase(this.value)">
+
+    <div class="menu-label">🛑 Tự động DỪNG khi đủ</div>
+    <div class="stop-group">
+      <div class="stop-item">
+        <div class="stop-label">
+          <span class="stop-label-text">Dừng khi LÃI đạt:</span>
+          <span class="stop-label-icon sw">📈</span>
+        </div>
+        <input id="input-sw" class="money-input" type="text" inputmode="numeric" value="0" placeholder="VD: 500.000" oninput="APP.formatMoneyInput(this)" onchange="APP.setStopWin(this.value)">
+      </div>
+      <div class="stop-item">
+        <div class="stop-label">
+          <span class="stop-label-text">Dừng khi LỖ đạt:</span>
+          <span class="stop-label-icon sl">📉</span>
+        </div>
+        <input id="input-sl" class="money-input" type="text" inputmode="numeric" value="0" placeholder="VD: 1.000.000" oninput="APP.formatMoneyInput(this)" onchange="APP.setStopLoss(this.value)">
+      </div>
+    </div>
+
+    <button class="btn-danger" onclick="APP.resetBalanceTracking()" style="background:rgba(56,189,248,.15); border-color:rgba(56,189,248,.4); color:#38bdf8; margin-top:6px;">
+      <i class="fas fa-rotate"></i> Reset vốn theo dõi
+    </button>
+
+    <button class="btn-danger" onclick="APP.stopBot()">
+      <i class="fas fa-stop"></i> DỪNG QUÉT
+    </button>
+  </div>
+
+  <!-- AI PANEL -->
+  <div id="ai-panel" class="hidden">
+    <div class="ai-header">
+      <span class="ai-tag">🐉 BẢO KHANH</span>
+      <div class="ai-right">
+        <span class="ai-session" id="ai-session">#---</span>
+        <button class="mini-close-btn" onclick="APP.hideAIPanel()"><i class="fas fa-times"></i></button>
+      </div>
+    </div>
+
+    <div class="ai-pred wait" id="ai-pred">ĐANG CHỜ</div>
+    <div class="ai-conf-row">
+      <span class="ai-conf" id="ai-conf">--%</span>
+      <span class="ai-mode follow" id="ai-mode">THEO CẦU</span>
+    </div>
+    <div class="ai-reason" id="ai-reason">Đang chờ...</div>
+
+    <!-- 6 stats gọn -->
+    <div class="ai-stats-compact">
+      <div class="stat-mini">
+        <span class="stat-mini-label">Dư</span>
+        <span class="stat-mini-val" id="ai-balance">0</span>
+      </div>
+      <div class="stat-mini">
+        <span class="stat-mini-label">Cược</span>
+        <span class="stat-mini-val" id="ai-bet">0</span>
+      </div>
+      <div class="stat-mini">
+        <span class="stat-mini-label">X2</span>
+        <span class="stat-mini-val" id="ai-x2">0</span>
+      </div>
+      <div class="stat-mini">
+        <span class="stat-mini-label">Thắng</span>
+        <span class="stat-mini-val win" id="ai-win-count">0</span>
+      </div>
+      <div class="stat-mini">
+        <span class="stat-mini-label">Thua</span>
+        <span class="stat-mini-val lose" id="ai-lose-count">0</span>
+      </div>
+      <div class="stat-mini">
+        <span class="stat-mini-label">Acc</span>
+        <span class="stat-mini-val" id="ai-acc">--</span>
+      </div>
+    </div>
+
+    <!-- PnL chi tiết -->
+    <div class="ai-pnl-detail">
+      <div class="pnl-title">
+        <span>💎 LÃI LỖ RÒNG</span>
+        <span class="net-badge neutral" id="ai-net-badge">0</span>
+      </div>
+      <div class="pnl-row">
+        <span class="pnl-row-label">✅ Tổng thắng</span>
+        <span class="pnl-row-value win">
+          +<span id="ai-total-win-amt">0</span>
+          <span class="pnl-row-count">(<span id="ai-total-win-num">0</span>)</span>
+        </span>
+      </div>
+      <div class="pnl-row">
+        <span class="pnl-row-label">❌ Tổng thua</span>
+        <span class="pnl-row-value lose">
+          -<span id="ai-total-lose-amt">0</span>
+          <span class="pnl-row-count">(<span id="ai-total-lose-num">0</span>)</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Progress -->
+    <div class="stop-progress-group">
+      <div class="progress-row" id="sw-progress-row" style="display:none;">
+        <div class="progress-text-row sw">
+          <span>🎯 Dừng LÃI</span>
+          <span id="sw-progress-text">0/0</span>
+        </div>
+        <div class="progress-bar-bg"><div id="sw-progress-fill" class="progress-fill sw" style="width:0%"></div></div>
+      </div>
+      <div class="progress-row" id="sl-progress-row" style="display:none;">
+        <div class="progress-text-row sl">
+          <span>🛑 Dừng LỖ</span>
+          <span id="sl-progress-text">0/0</span>
+        </div>
+        <div class="progress-bar-bg"><div id="sl-progress-fill" class="progress-fill sl" style="width:0%"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MINI -->
+  <div id="ai-mini" class="hidden" onclick="APP.showAIPanel()">
+    <span class="mini-tag">🐉</span>
+    <span class="mini-pred wait" id="mini-pred">--</span>
+    <span class="mini-conf" id="mini-conf">--%</span>
+    <span class="mini-pnl neutral" id="mini-pnl">0</span>
+    <i class="fas fa-expand" style="color:#9ca3af; font-size:9px;"></i>
+  </div>
+</div>
+
+<script>
+// =================================================================
+// 🧠 BẢO KHANH BRAIN
+// =================================================================
+class GiaLongBrain {
+  constructor() {
+    this.results = []; this.sums = []; this.perf = [];
+    this.patternMemory = new Map(); this.patternTotal = new Map();
+    this.streakMemory = new Map(); this.markovChain = new Map();
+    this.transitionMatrix = new Map();
+    this.ngramWeights = { 2: 0.08, 3: 0.15, 4: 0.25, 5: 0.32, 6: 0.20 };
+    this.adaptiveThreshold = 0.58;
+    this.superPattern = new Map();
+    this.volatility = []; this.trendStrength = 0;
+    this.modelStats = {
+      ngram:{win:1,lose:1}, markov2:{win:1,lose:1}, markov1:{win:1,lose:1},
+      streak:{win:1,lose:1}, zscore:{win:1,lose:1}, quantum:{win:1,lose:1},
+      fib:{win:1,lose:1}, mc:{win:1,lose:1}, entropy:{win:1,lose:1},
+      superpat:{win:1,lose:1}, vol:{win:1,lose:1}, cycle:{win:1,lose:1}, trend:{win:1,lose:1}
+    };
+    this.lastSignals = []; this.calibrationBuckets = {};
+    this.predStreakWrong = 0;
+  }
+  modelWeight(name) {
+    const s = this.modelStats[name]; if (!s) return 0.5;
+    const tot = s.win + s.lose;
+    const acc = tot > 0 ? s.win / tot : 0.5;
+    return Math.max(0.05, (acc - 0.5) * 2 + 0.4);
+  }
+  feedbackSignals(actual) {
+    for (const sig of this.lastSignals) {
+      const s = this.modelStats[sig.name]; if (!s) continue;
+      if (sig.direction === actual) s.win++; else s.lose++;
+      if (s.win + s.lose > 80) { s.win *= 0.85; s.lose *= 0.85; }
+    }
+    this.lastSignals = [];
+  }
+  push(data) {
+    for (const h of data) {
+      let res;
+      if (h && typeof h === 'object' && 'result' in h) res = h.result;
+      else if (typeof h === 'string') res = h; else continue;
+      const str = String(res).toUpperCase(); let norm;
+      if (str.includes('TÀI') || str.includes('TAI') || res === 'T') norm = 'TAI';
+      else if (str.includes('XỈU') || str.includes('XIU') || res === 'X') norm = 'XIU';
+      else norm = res;
+      this.results.push(norm); if (this.results.length > 2000) this.results.shift();
+      const total = (h && typeof h === 'object' && 'total' in h) ? h.total : 10;
+      this.sums.push(total); if (this.sums.length > 2000) this.sums.shift();
+    }
+  }
+  learn() {
+    const all = [...this.results]; const n = all.length;
+    if (n < 15) return;
+    this.patternMemory.clear(); this.patternTotal.clear();
+    this.markovChain.clear(); this.transitionMatrix.clear(); this.superPattern.clear();
+    for (let i = 0; i < n; i++) {
+      for (const plen of [2,3,4,5,6]) {
+        if (i >= plen) {
+          const pat = all.slice(i-plen, i).join('|');
+          if (!this.patternMemory.has(pat)) this.patternMemory.set(pat, {TAI:0,XIU:0});
+          this.patternMemory.get(pat)[all[i]]++;
+          this.patternTotal.set(pat, (this.patternTotal.get(pat)||0)+1);
+        }
+      }
+      if (i >= 1) {
+        const k = all[i-1];
+        if (!this.markovChain.has(k)) this.markovChain.set(k, {TAI:0,XIU:0});
+        this.markovChain.get(k)[all[i]]++;
+      }
+      if (i >= 2) {
+        const k = all[i-2]+'|'+all[i-1];
+        if (!this.transitionMatrix.has(k)) this.transitionMatrix.set(k, {TAI:0,XIU:0});
+        this.transitionMatrix.get(k)[all[i]]++;
+      }
+      if (i >= 4) {
+        const k = all.slice(i-4, i).join('|');
+        if (!this.superPattern.has(k)) this.superPattern.set(k, {TAI:0,XIU:0});
+        this.superPattern.get(k)[all[i]]++;
+      }
+    }
+    this.streakMemory.clear(); let i = 0;
+    while (i < n) {
+      const last = all[i]; let s = 1, j = i+1;
+      while (j < n && all[j] === last) { s++; j++; }
+      if (j < n) {
+        if (!this.streakMemory.has(s)) this.streakMemory.set(s, {THEO:0,BE:0});
+        if (all[j] === last) this.streakMemory.get(s).THEO++;
+        else this.streakMemory.get(s).BE++;
+      }
+      i = j;
+    }
+    if (n >= 20) {
+      const recent = all.slice(-20);
+      const t = recent.filter(x => x === 'TAI').length;
+      const x = recent.filter(x => x === 'XIU').length;
+      this.trendStrength = (t - x) / 20;
+    }
+    if (n >= 10) {
+      const r50 = all.slice(-50); let changes = 0;
+      for (let k = 1; k < r50.length; k++) if (r50[k] !== r50[k-1]) changes++;
+      this.volatility.push(changes / Math.min(50, n));
+      if (this.volatility.length > 100) this.volatility.shift();
+    }
+  }
+  quantum(r) {
+    if (r.length < 20) return null;
+    const rec = r.slice(-20);
+    const t = rec.filter(x=>x==='TAI').length;
+    const x = rec.filter(x=>x==='XIU').length;
+    const tot = t+x; const ratio = tot>0?t/tot:0.5;
+    if (ratio > 0.75) return {pred:'XIU',conf:.87,reason:`Quantum đảo TÀI (${t}/${tot})`,name:'quantum'};
+    if (ratio < 0.25) return {pred:'TAI',conf:.87,reason:`Quantum đảo XỈU (${x}/${tot})`,name:'quantum'};
+    return null;
+  }
+  fibonacci(r) {
+    if (r.length < 21) return null;
+    const ws = [];
+    for (const f of [1,2,3,5,8,13,21]) {
+      if (r.length >= f) {
+        const seg = r.slice(-f);
+        ws.push((seg.filter(x=>x==='TAI').length - seg.filter(x=>x==='XIU').length) / f);
+      }
+    }
+    if (!ws.length) return null;
+    let wsum=0,wdiv=0;
+    ws.forEach((w,i)=>{wsum+=w*(i+1);wdiv+=(i+1);});
+    const score = wsum/wdiv;
+    if (score > 0.3) return {pred:'TAI',conf:Math.min(.90,.62+Math.abs(score)*.3),reason:`Fib TÀI (${score.toFixed(2)})`,name:'fib'};
+    if (score < -0.3) return {pred:'XIU',conf:Math.min(.90,.62+Math.abs(score)*.3),reason:`Fib XỈU (${score.toFixed(2)})`,name:'fib'};
+    return null;
+  }
+  monteCarlo(r, nSim=500) {
+    if (r.length < 15) return null;
+    const t = r.filter(x=>x==='TAI').length;
+    const tot = r.length; if (!tot) return null;
+    const pT = t/tot;
+    const sims = [];
+    for (let i=0;i<nSim;i++){let c=0;for(let k=0;k<15;k++)if(Math.random()<pT)c++;sims.push(c);}
+    const mean = sims.reduce((a,b)=>a+b,0)/sims.length;
+    const vari = sims.reduce((a,b)=>a+Math.pow(b-mean,2),0)/(sims.length-1);
+    const std = Math.sqrt(vari);
+    if (std > 0) {
+      const lastT = r.slice(-7).filter(x=>x==='TAI').length;
+      const z = (lastT - mean)/std;
+      if (z > 1.5) return {pred:'XIU',conf:Math.min(.89,.62+Math.abs(z)*.08),reason:`MC Z=${z.toFixed(2)}`,name:'mc'};
+      if (z < -1.5) return {pred:'TAI',conf:Math.min(.89,.62+Math.abs(z)*.08),reason:`MC Z=${z.toFixed(2)}`,name:'mc'};
+    }
+    return null;
+  }
+  entropy(r) {
+    if (r.length < 30) return null;
+    const rec = r.slice(-30);
+    const t = rec.filter(x=>x==='TAI').length;
+    const x = rec.filter(x=>x==='XIU').length;
+    const pT = t/30, pX = x/30;
+    let e = 0;
+    if (pT>0) e -= pT*Math.log2(pT);
+    if (pX>0) e -= pX*Math.log2(pX);
+    if (e < 0.75) {
+      if (pT > pX) return {pred:'XIU',conf:.82,reason:`Entropy→Đảo TÀI (${e.toFixed(2)})`,name:'entropy'};
+      return {pred:'TAI',conf:.82,reason:`Entropy→Đảo XỈU (${e.toFixed(2)})`,name:'entropy'};
+    }
+    return null;
+  }
+  superPatternA(r) {
+    if (r.length < 5) return null;
+    const sp = r.slice(-4).join('|');
+    if (this.superPattern.has(sp)) {
+      const d = this.superPattern.get(sp);
+      const tot = (d.TAI||0)+(d.XIU||0);
+      if (tot >= 3) {
+        for (const side of ['TAI','XIU']) {
+          const rate = (d[side]||0)/tot;
+          if (rate >= .70) return {pred:side,conf:Math.min(.91,.68+rate*.20),reason:`SuperPat(${d[side]}/${tot})`,name:'superpat'};
+        }
+      }
+    }
+    return null;
+  }
+  volatilityA(r) {
+    if (this.volatility.length < 10) return null;
+    const avg = this.volatility.reduce((a,b)=>a+b,0)/this.volatility.length;
+    const rec = r.slice(-10);
+    let ch = 0; for (let i=1;i<rec.length;i++) if (rec[i]!==rec[i-1]) ch++;
+    const cur = ch/10;
+    if (cur > avg*1.5) {
+      const last = r[r.length-1];
+      return {pred:last==='TAI'?'XIU':'TAI',conf:.78,reason:`Vol cao (${cur.toFixed(2)})`,name:'vol'};
+    }
+    return null;
+  }
+  cycleDetect(r) {
+    if (r.length < 30) return null;
+    const seq = r.slice(-30);
+    for (const cl of [3,4,5,6,7]) {
+      if (seq.length >= cl*3) {
+        let m = 0;
+        for (let i=seq.length-cl*2; i<seq.length-cl; i++) if (seq[i]===seq[i+cl]) m++;
+        if (m >= cl*2-1) {
+          const idx = seq.length-cl;
+          if (idx>=0 && idx<seq.length) return {pred:seq[idx],conf:.83,reason:`Chu kỳ ${cl}`,name:'cycle'};
+        }
+      }
+    }
+    return null;
+  }
+  trendA(r) {
+    if (r.length < 25) return null;
+    if (Math.abs(this.trendStrength) > 0.4) {
+      if (this.trendStrength > 0) return {pred:'TAI',conf:.76,reason:`Trend TÀI (${this.trendStrength.toFixed(2)})`,name:'trend'};
+      return {pred:'XIU',conf:.76,reason:`Trend XỈU (${this.trendStrength.toFixed(2)})`,name:'trend'};
+    }
+    return null;
+  }
+  reversalScore(r, streakLen, avgLen) {
+    let sf = 0;
+    if (streakLen <= 2) sf = 0;
+    else if (streakLen === 3) sf = .15;
+    else if (streakLen === 4) sf = .35;
+    else if (streakLen === 5) sf = .55;
+    else if (streakLen === 6) sf = .72;
+    else if (streakLen === 7) sf = .85;
+    else sf = .95;
+    if (avgLen > 0 && streakLen > avgLen*1.5) sf = Math.min(1, sf+.10);
+    let biasOpp = 0;
+    const valid = this.sums.slice(-20);
+    if (valid.length >= 15) {
+      const avgSum = valid.reduce((a,b)=>a+b,0)/valid.length;
+      const biasDir = avgSum > 10.5 ? 'TAI' : 'XIU';
+      const streakDir = r[r.length-1];
+      if (biasDir !== streakDir) biasOpp = Math.min(1, Math.abs(avgSum-10.5)/2);
+    }
+    let wf = 0;
+    if (r.length >= 20) {
+      const last5T = r.slice(-5).filter(x=>x==='TAI').length;
+      const last15T = r.slice(-20,-5).filter(x=>x==='TAI').length;
+      const flip = Math.abs(last5T/5 - last15T/15);
+      if (flip > .25) wf = Math.min(1, flip*2);
+    }
+    return .40*sf + .30*biasOpp + .20*wf;
+  }
+  predict(history) {
+    if (!history || history.length < 10) return [null,0,'Cần thêm dữ liệu...','wait','ĐANG CHỜ'];
+    this.push(history); this.learn();
+    const r = [...this.results]; const sl = [...this.sums]; const n = r.length;
+    if (n < 5) return [null,0,'...','wait','ĐANG CHỜ'];
+    const last = r[n-1];
+    const lastSum = sl.length ? sl[sl.length-1] : 10;
+    let s = 1; for (let i=n-2;i>=0;i--){if(r[i]===last)s++;else break;}
+    const lens = []; let cur = 1;
+    for (let i=1;i<n;i++){if(r[i]===r[i-1])cur++;else{lens.push(cur);cur=1;}}
+    lens.push(cur);
+    const avgLen = lens.reduce((a,b)=>a+b,0)/lens.length || 2;
+    const candidates = []; this.lastSignals = [];
+
+    for (const plen of [2,3,4,5,6]) {
+      if (n >= plen) {
+        const pat = r.slice(-plen).join('|');
+        if (this.patternMemory.has(pat) && (this.patternTotal.get(pat)||0) >= 3) {
+          const d = this.patternMemory.get(pat);
+          const total = this.patternTotal.get(pat);
+          for (const side of ['TAI','XIU']) {
+            const cnt = d[side]||0;
+            const rate = total>0?cnt/total:0;
+            if (rate >= this.adaptiveThreshold && cnt >= 2) {
+              const conf = Math.min(.94,.55+rate*.42);
+              const w = this.ngramWeights[plen]||.15;
+              const mw = this.modelWeight('ngram');
+              candidates.push({pred:side,score:conf*w*mw,conf,reason:`Mẫu${plen}(${cnt}/${total}=${(rate*100).toFixed(0)}%)`,name:'ngram'});
+              this.lastSignals.push({name:'ngram',direction:side});
+            }
+          }
+        }
+      }
+    }
+    if (n >= 2) {
+      const k = r[n-2]+'|'+r[n-1];
+      if (this.transitionMatrix.has(k)) {
+        const d = this.transitionMatrix.get(k);
+        const total = (d.TAI||0)+(d.XIU||0);
+        if (total >= 3) {
+          for (const side of ['TAI','XIU']) {
+            const rate = (d[side]||0)/total;
+            if (rate >= .68) {
+              const mw = this.modelWeight('markov2');
+              candidates.push({pred:side,score:(.78+rate*.15)*mw,conf:.78+rate*.15,reason:`Markov2(${d[side]||0}/${total})`,name:'markov2'});
+              this.lastSignals.push({name:'markov2',direction:side});
+            }
+          }
+        }
+      }
+    }
+    if (this.markovChain.has(last)) {
+      const d = this.markovChain.get(last);
+      const total = (d.TAI||0)+(d.XIU||0);
+      if (total >= 3) {
+        for (const side of ['TAI','XIU']) {
+          const rate = (d[side]||0)/total;
+          if (rate >= .65) {
+            const mw = this.modelWeight('markov1');
+            candidates.push({pred:side,score:(.74+rate*.15)*mw,conf:.74+rate*.15,reason:`Markov1(${d[side]||0}/${total})`,name:'markov1'});
+            this.lastSignals.push({name:'markov1',direction:side});
+          }
+        }
+      }
+    }
+    if (this.streakMemory.has(s)) {
+      const d = this.streakMemory.get(s);
+      const total = d.THEO+d.BE;
+      if (total >= 3) {
+        const theoS = d.THEO/total, beS = d.BE/total;
+        const mw = this.modelWeight('streak');
+        if (beS >= .62) {
+          const pred = last==='TAI'?'XIU':'TAI';
+          candidates.push({pred,score:Math.min(.89,.55+beS*.40)*mw,conf:Math.min(.89,.55+beS*.40),reason:`Bệt${s}(Bẻ ${d.BE}/${total})`,name:'streak'});
+          this.lastSignals.push({name:'streak',direction:pred});
+        } else if (theoS >= .62) {
+          candidates.push({pred:last,score:Math.min(.86,.55+theoS*.40)*mw,conf:Math.min(.86,.55+theoS*.40),reason:`Bệt${s}(Theo ${d.THEO}/${total})`,name:'streak'});
+          this.lastSignals.push({name:'streak',direction:last});
+        }
+      }
+    }
+    if (n >= 20) {
+      try {
+        const r30 = sl.slice(-30);
+        const mean = r30.reduce((a,b)=>a+b,0)/r30.length;
+        const vari = r30.length>=5 ? r30.reduce((a,b)=>a+Math.pow(b-mean,2),0)/(r30.length-1) : 9;
+        const std = Math.sqrt(vari);
+        if (std > 0) {
+          const z = (lastSum-mean)/std;
+          const mw = this.modelWeight('zscore');
+          let pred=null,conf=0,reason='';
+          if (z>=2.5){pred='XIU';conf=.95;reason=`Z=${z.toFixed(1)} cực cao`;}
+          else if (z<=-2.5){pred='TAI';conf=.95;reason=`Z=${z.toFixed(1)} cực thấp`;}
+          else if (z>=1.8){pred='XIU';conf=.82;reason=`Z=${z.toFixed(1)} khá cao`;}
+          else if (z<=-1.8){pred='TAI';conf=.82;reason=`Z=${z.toFixed(1)} khá thấp`;}
+          if (pred) {
+            candidates.push({pred,score:conf*mw,conf,reason,name:'zscore'});
+            this.lastSignals.push({name:'zscore',direction:pred});
+          }
+        }
+      } catch(e){}
+    }
+    for (const a of [this.superPatternA(r),this.quantum(r),this.fibonacci(r),this.monteCarlo(r),this.entropy(r),this.volatilityA(r),this.cycleDetect(r),this.trendA(r)]) {
+      if (a) {
+        const mw = this.modelWeight(a.name);
+        candidates.push({pred:a.pred,score:a.conf*mw,conf:a.conf,reason:a.reason,name:a.name});
+        this.lastSignals.push({name:a.name,direction:a.pred});
+      }
+    }
+    const r30 = n>=30?r.slice(-30):r;
+    const t30 = r30.filter(x=>x==='TAI').length;
+    if (r30.length >= 20) {
+      const rate = t30/r30.length;
+      if (rate>=.65) candidates.push({pred:'TAI',score:.77*this.modelWeight('trend'),conf:.77,reason:`TÀI dài hạn (${(rate*100).toFixed(0)}%)`,name:'trend'});
+      else if (rate<=.35) candidates.push({pred:'XIU',score:.77*this.modelWeight('trend'),conf:.77,reason:`XỈU dài hạn (${((1-rate)*100).toFixed(0)}%)`,name:'trend'});
+    }
+
+    if (candidates.length) {
+      candidates.sort((a,b)=>b.score-a.score);
+      const best = candidates[0];
+      const revScore = this.reversalScore(r,s,avgLen);
+      let finalPred = best.pred, mode = 'follow', modeText = 'THEO CẦU';
+      if (revScore >= .65) {
+        finalPred = last==='TAI'?'XIU':'TAI';
+        mode = 'reversal'; modeText = '⚡ BẺ CẦU';
+      } else if (revScore >= .35) {
+        mode = 'caution'; modeText = '⚠ THẬN TRỌNG';
+      }
+      if (this.predStreakWrong >= 2 && finalPred === last) {
+        finalPred = last==='TAI'?'XIU':'TAI';
+        mode = 'reversal'; modeText = '⚡ BẺ';
+      }
+      let finalConf = best.conf;
+      const confBucket = Math.floor(finalConf*10)/10;
+      const cal = this.calibrationBuckets[confBucket];
+      if (cal && cal.total >= 8) finalConf = finalConf*.5 + (cal.win/cal.total)*.5;
+      const sameDir = candidates.filter(c=>c.pred===finalPred).length;
+      if (sameDir >= 4) finalConf += .05;
+      if (sameDir >= 6) finalConf += .03;
+      finalConf = Math.min(.95,Math.max(.51,finalConf));
+      if (!this.calibrationBuckets[confBucket]) this.calibrationBuckets[confBucket] = {win:0,total:0};
+      const reasonFinal = mode==='reversal' ? `${best.reason} | Rev ${(revScore*100).toFixed(0)}%` : best.reason;
+      return [finalPred,finalConf,reasonFinal,mode,modeText];
+    }
+    const r50 = n>=50?r.slice(-50):r;
+    const t50 = r50.filter(x=>x==='TAI').length;
+    const x50 = r50.filter(x=>x==='XIU').length;
+    if (t50+x50 > 0) {
+      if (t50>x50) return ['TAI',.55,`TÀI nhiều (${t50}/${t50+x50})`,'follow','THEO CẦU'];
+      return ['XIU',.55,`XỈU nhiều (${x50}/${t50+x50})`,'follow','THEO CẦU'];
+    }
+    return [lastSum>=11?'TAI':'XIU',.52,`Tổng ${lastSum}`,'follow','THEO CẦU'];
+  }
+  update(pred, actual) {
+    if (!pred) return;
+    const isWin = pred === actual;
+    this.perf.push(isWin?1:0);
+    if (this.perf.length > 500) this.perf.shift();
+    this.feedbackSignals(actual);
+    if (isWin) this.predStreakWrong = 0; else this.predStreakWrong++;
+    if (this.perf.length >= 20) {
+      const acc = this.perf.reduce((a,b)=>a+b,0)/this.perf.length;
+      if (acc < .45) this.adaptiveThreshold = Math.min(.72,this.adaptiveThreshold+.02);
+      else if (acc > .60) this.adaptiveThreshold = Math.max(.50,this.adaptiveThreshold-.01);
+    }
+  }
+  accuracy() {
+    if (!this.perf.length) return 0;
+    return this.perf.reduce((a,b)=>a+b,0)/this.perf.length*100;
+  }
+}
+
+// =================================================================
+// 🚀 APP
+// =================================================================
+const APP = {
+  token:null, nickname:null, money:0, socket:null, brain:new GiaLongBrain(),
+  autoBet:false, martingale:false, martingaleLevel:0, maxMartingaleLevel:6, martingaleMultiplier:2,
+  strategy:'NORMAL', baseBet:10000,
+  stopLoss:0, stopWin:0,
+  minConfMap:{SAFE:65, NORMAL:52, RISK:48},
+  winStreak:0, loseStreak:0, totalWin:0, totalLose:0,
+  totalWinAmount:0, totalLoseAmount:0,
+  startBalance:0,
+  betAmountCurrent:0,
+  rawHist:[], history:[], pointsHist:[],
+  currentPrediction:null, currentMode:'follow', lastConf:0,
+  currentSessionId:null, hasBetThisSession:false,
+  botRunning:false, aiPanelHidden:false, stopTriggered:false,
+
+  // ============ LOGIN ============
+  async doLogin() {
+    const u = document.getElementById('login-user').value.trim();
+    const p = document.getElementById('login-pass').value.trim();
+    if (!u || !p) { this.setStatus('Vui lòng nhập đủ tài khoản/mật khẩu','error'); return; }
+    this.setStatus('Đang đăng nhập...');
+    document.getElementById('login-btn').disabled = true;
+    try {
+      const hash = md5(p);
+      const url1 = `https://apifo88daigia.tele68.com/api?c=3&un=${encodeURIComponent(u)}&pw=${hash}&cp=R&cl=R&pf=web&at=`;
+      let res1;
+      try { res1 = await fetch(url1).then(r=>r.json()); }
+      catch(e) { res1 = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(url1)}`).then(r=>r.json()); }
+      if (!res1.success) throw new Error('Sai tài khoản hoặc mật khẩu');
+      const sk = res1.sessionKey + '='.repeat((4-res1.sessionKey.length%4)%4);
+      const nickName = JSON.parse(atob(sk)).nickname;
+      const url2 = 'https://wlb.tele68.com/v1/lobby/auth/login?cp=R&cl=R&pf=web&at=';
+      const body = { nickName, accessToken: res1.accessToken };
+      let res2;
+      try { res2 = await fetch(url2,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>r.json()); }
+      catch(e) { res2 = await fetch(`https://corsproxy.io/?${encodeURIComponent(url2)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>r.json()); }
+      if (!res2.token) throw new Error('Không nhận được token');
+      this.token = res2.token;
+      this.nickname = nickName;
+      this.money = res2.remoteLoginResp?.money || 0;
+      this.startBalance = this.money;
+      this.setStatus('✅ Đăng nhập OK','ok');
+      setTimeout(()=>this.showGame(), 500);
+      setTimeout(()=>this.startBot(), 1200);
+    } catch(e) {
+      console.error('[LOGIN]', e);
+      this.setStatus('❌ '+e.message,'error');
+      document.getElementById('login-btn').disabled = false;
+    }
+  },
+  setStatus(msg, type='') {
+    const el = document.getElementById('login-status');
+    el.textContent = msg; el.className = 'status '+type;
+  },
+  showGame() {
+    document.getElementById('login-screen').classList.add('hidden');
+    document.getElementById('game-screen').classList.remove('hidden');
+    document.getElementById('balance-display').classList.remove('hidden');
+    document.getElementById('balance-amount').textContent = this.fmtFull(this.money);
+    this.updateStats();
+  },
+
+  // ============ BOT ============
+  async startBot() {
+    if (this.botRunning) return;
+    this.botRunning = true;
+    this.stopTriggered = false;
+    document.getElementById('start-btn').style.display = 'none';
+    document.getElementById('ai-panel').classList.remove('hidden');
+    document.getElementById('ai-mini').classList.add('hidden');
+    this.aiPanelHidden = false;
+    this.setPredUI('wait','ĐANG QUÉT...','--%','Đang tải dữ liệu...','follow','THEO CẦU');
+    await this.fetchHistory();
+    this.connectSocket();
+  },
+  stopBot() {
+    this.botRunning = false; this.autoBet = false; this.martingale = false; this.martingaleLevel = 0;
+    if (this.socket) { try { this.socket.disconnect(); } catch(e){} this.socket = null; }
+    document.getElementById('start-btn').style.display = 'flex';
+    document.getElementById('ai-panel').classList.add('hidden');
+    document.getElementById('ai-mini').classList.add('hidden');
+    document.getElementById('toggle-auto').classList.remove('on');
+    document.getElementById('toggle-auto').textContent = 'OFF';
+    document.getElementById('toggle-x2').classList.remove('on');
+    document.getElementById('toggle-x2').textContent = 'OFF';
+  },
+  hideAIPanel() {
+    this.aiPanelHidden = true;
+    document.getElementById('ai-panel').classList.add('hidden');
+    document.getElementById('ai-mini').classList.remove('hidden');
+  },
+  showAIPanel() {
+    this.aiPanelHidden = false;
+    document.getElementById('ai-panel').classList.remove('hidden');
+    document.getElementById('ai-mini').classList.add('hidden');
+  },
+  closeGear() {
+    document.getElementById('gear-menu').classList.add('hidden');
+    document.getElementById('gear-btn').classList.remove('active');
+  },
+
+  // ============ FETCH HISTORY ============
+  async fetchHistory() {
+    const urls = [
+      'https://wtxmd52.tele68.com/v1/txmd5/sessions',
+      'https://living-telecommunications-start-consoles.trycloudflare.com/api/txmd5'
+    ];
+    for (const url of urls) {
+      try {
+        let data;
+        try { data = await fetch(url).then(r=>r.json()); }
+        catch(e) { data = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`).then(r=>r.json()); }
+        if (data && data.list && data.list.length) {
+          const arr = data.list.sort((a,b)=>a.id-b.id).map(it=>({
+            session: it.id, dice: it.dices||[0,0,0],
+            total: it.point || (it.dices||[]).reduce((a,b)=>a+b,0),
+            result: it.resultTruyenThong
+          })).filter(x=>x.result==='TAI'||x.result==='XIU');
+          if (arr.length) {
+            this.rawHist = arr.slice(-60);
+            this.history = this.rawHist.map(x=>x.result);
+            this.pointsHist = this.rawHist.map(x=>x.total);
+            this.brain.push(this.rawHist);
+            return;
+          }
+        }
+      } catch(e) { console.warn('[HISTORY]', url, e.message); }
+    }
+  },
+
+  // ============ SOCKET ============
+  connectSocket() {
+    if (this.socket) try { this.socket.disconnect(); } catch(e){}
+    this.socket = io('https://wtxmd52.tele68.com/txmd5', {
+      path: '/txmd5/', transports: ['websocket'], auth: { token: this.token },
+      reconnection: true, reconnectionAttempts: Infinity, reconnectionDelay: 3000, timeout: 20000
+    });
+    this.socket.on('new-session', d=>this.onNewSession(d));
+    this.socket.on('tick-update', d=>this.onTickUpdate(d));
+    this.socket.on('bet-result', d=>this.onBetResult(d));
+    this.socket.on('session-result', d=>this.onSessionResult(d));
+  },
+  onNewSession(d) {
+    this.currentSessionId = d.id;
+    this.hasBetThisSession = false;
+    document.getElementById('ai-session').textContent = `#${d.id}`;
+    const pred = this.brain.predict(this.rawHist.length>=10?this.rawHist:[]);
+    if (pred && pred[0]) {
+      this.currentPrediction = pred[0];
+      this.currentMode = pred[3]||'follow';
+      this.lastConf = Math.round(pred[1]*100);
+      this.setPredUI(pred[0]==='TAI'?'tai':'xiu', pred[0], `${this.lastConf}%`, pred[2]||'', pred[3]||'follow', pred[4]||'THEO CẦU');
+      document.getElementById('ai-bet').textContent = this.fmtShort(this.tinhTienCuoc());
+    } else {
+      this.setPredUI('wait','CHỜ DATA','--%','Chưa đủ dữ liệu...','follow','THEO CẦU');
+    }
+  },
+  onTickUpdate(d) {
+    if (d.state !== 'BETTING' || !this.autoBet || !this.currentPrediction || this.hasBetThisSession || this.stopTriggered) return;
+    const minConf = this.minConfMap[this.strategy] || 52;
+    if (this.lastConf < minConf) return;
+    const amt = this.tinhTienCuoc();
+    if (amt <= 0) return;
+    try {
+      this.betAmountCurrent = amt;
+      this.socket.emit('bet', { type: this.currentPrediction, amount: amt });
+      this.hasBetThisSession = true;
+    } catch(e) { console.warn('[BET]', e); }
+  },
+  onBetResult(d) {
+    if ('postBalance' in d) {
+      this.money = d.postBalance;
+      document.getElementById('balance-amount').textContent = this.fmtFull(this.money);
+      this.updateStats();
+      this.checkStopConditions();
+    }
+  },
+  onSessionResult(d) {
+    const res = d.resultTruyenThong;
+    if (res !== 'TAI' && res !== 'XIU') return;
+    const rec = { session: d.id, dice: d.dices||[0,0,0], total: (d.dices||[]).reduce((a,b)=>a+b,0), result: res };
+    this.rawHist.push(rec);
+    this.history.push(res);
+    this.pointsHist.push(rec.total);
+    if (this.rawHist.length > 500) { this.rawHist.shift(); this.history.shift(); this.pointsHist.shift(); }
+    const pred = this.currentPrediction;
+    this.brain.update(pred, res);
+
+    if (pred && this.hasBetThisSession) {
+      const isWin = pred === res;
+      const betAmt = this.betAmountCurrent || this.tinhTienCuoc();
+      if (isWin) {
+        const profit = Math.round(betAmt * 0.98);
+        this.winStreak++; this.loseStreak = 0;
+        this.totalWin++;
+        this.totalWinAmount += profit;
+        this.martingaleLevel = 0;
+      } else {
+        this.loseStreak++; this.winStreak = 0;
+        this.totalLose++;
+        this.totalLoseAmount += betAmt;
+        if (this.martingale && this.martingaleLevel < this.maxMartingaleLevel) this.martingaleLevel++;
+      }
+    }
+
+    this.updateStats();
+    this.checkStopConditions();
+  },
+
+  // ============ STOP CONDITIONS ============
+  checkStopConditions() {
+    if (this.stopTriggered || !this.startBalance) return;
+    const pnl = this.money - this.startBalance;
+    if (this.stopWin > 0 && pnl >= this.stopWin) this.triggerStop('WIN', pnl);
+    else if (this.stopLoss > 0 && pnl <= -this.stopLoss) this.triggerStop('LOSS', pnl);
+  },
+  triggerStop(type, pnl) {
+    this.stopTriggered = true;
+    this.autoBet = false;
+    document.getElementById('toggle-auto').textContent = 'OFF';
+    document.getElementById('toggle-auto').classList.remove('on');
+    if (type === 'WIN') {
+      this.showToast('🏆 ĐÃ ĐẠT MỤC TIÊU!', `+${this.fmtFull(pnl)}`, 'Bot tự dừng để bảo toàn lợi nhuận', 'win');
+    } else {
+      this.showToast('🛑 CHẠM GIỚI HẠN LỖ!', `${this.fmtFull(pnl)}`, 'Bot tự dừng để bảo vệ vốn', 'lose');
+    }
+  },
+  showToast(title, amount, sub, type='') {
+    const t = document.getElementById('toast');
+    t.className = type ? type : '';
+    t.innerHTML = `
+      <div class="toast-title">${title}</div>
+      <div class="toast-amount">${amount}</div>
+      <div class="toast-sub">${sub}</div>
+    `;
+    t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'), 5000);
+  },
+  resetBalanceTracking() {
+    this.startBalance = this.money;
+    this.stopTriggered = false;
+    this.totalWinAmount = 0;
+    this.totalLoseAmount = 0;
+    this.totalWin = 0;
+    this.totalLose = 0;
+    this.updateStats();
+  },
+
+  tinhTienCuoc() {
+    if (!this.martingale || this.martingaleLevel <= 0) return this.baseBet;
+    return Math.min(this.baseBet * Math.pow(this.martingaleMultiplier, this.martingaleLevel), this.baseBet * Math.pow(this.martingaleMultiplier, this.maxMartingaleLevel));
+  },
+
+  // ============ UI ============
+  setPredUI(type, predText, conf, reason, mode, modeText) {
+    const predEl = document.getElementById('ai-pred');
+    const confEl = document.getElementById('ai-conf');
+    const reasonEl = document.getElementById('ai-reason');
+    const modeEl = document.getElementById('ai-mode');
+    const panel = document.getElementById('ai-panel');
+    panel.classList.remove('pred-tai','pred-xiu');
+    predEl.className = 'ai-pred '+type;
+    predEl.textContent = predText;
+    confEl.textContent = `Tỉ lệ: ${conf}`;
+    reasonEl.textContent = reason || '--';
+    if (mode && modeText) { modeEl.className = 'ai-mode '+mode; modeEl.textContent = modeText; }
+    if (type === 'tai') panel.classList.add('pred-tai');
+    if (type === 'xiu') panel.classList.add('pred-xiu');
+
+    const miniPred = document.getElementById('mini-pred');
+    const miniConf = document.getElementById('mini-conf');
+    if (miniPred) { miniPred.className = 'mini-pred '+type; miniPred.textContent = predText; }
+    if (miniConf) miniConf.textContent = conf;
+    const mini = document.getElementById('ai-mini');
+    mini.classList.remove('pred-tai','pred-xiu');
+    if (type === 'tai') mini.classList.add('pred-tai');
+    if (type === 'xiu') mini.classList.add('pred-xiu');
+  },
+
+  updateStats() {
+    // Balance / Bet / X2 / Win count / Lose count / Acc
+    document.getElementById('ai-balance').textContent = this.fmtShort(this.money);
+    document.getElementById('ai-bet').textContent = this.fmtShort(this.tinhTienCuoc());
+    document.getElementById('ai-x2').textContent = this.martingaleLevel;
+    document.getElementById('ai-win-count').textContent = this.totalWin;
+    document.getElementById('ai-lose-count').textContent = this.totalLose;
+    document.getElementById('ai-acc').textContent = this.brain.accuracy().toFixed(0) + '%';
+
+    // PnL detail
+    document.getElementById('ai-total-win-amt').textContent = this.fmtShort(this.totalWinAmount);
+    document.getElementById('ai-total-lose-amt').textContent = this.fmtShort(this.totalLoseAmount);
+    document.getElementById('ai-total-win-num').textContent = this.totalWin;
+    document.getElementById('ai-total-lose-num').textContent = this.totalLose;
+
+    // Net (dùng balance delta chính xác hơn)
+    const net = this.money - this.startBalance;
+    const netBadge = document.getElementById('ai-net-badge');
+    netBadge.textContent = (net >= 0 ? '+' : '') + this.fmtShort(net);
+    netBadge.className = 'net-badge ' + (net > 0 ? 'positive' : net < 0 ? 'negative' : 'neutral');
+
+    // Mini PnL
+    const miniPnl = document.getElementById('mini-pnl');
+    if (miniPnl) {
+      miniPnl.textContent = (net >= 0 ? '+' : '') + this.fmtShort(net);
+      miniPnl.className = 'mini-pnl ' + (net > 0 ? 'positive' : net < 0 ? 'negative' : 'neutral');
+    }
+
+    // Progress Stop-Win
+    const swRow = document.getElementById('sw-progress-row');
+    if (this.stopWin > 0) {
+      swRow.style.display = 'flex';
+      const pct = Math.max(0, Math.min(100, (net / this.stopWin) * 100));
+      document.getElementById('sw-progress-fill').style.width = pct + '%';
+      document.getElementById('sw-progress-text').textContent = `${this.fmtShort(Math.max(0, net))}/${this.fmtShort(this.stopWin)}`;
+      document.getElementById('sw-progress-fill').classList.toggle('warn', pct >= 80);
+    } else swRow.style.display = 'none';
+
+    // Progress Stop-Loss
+    const slRow = document.getElementById('sl-progress-row');
+    if (this.stopLoss > 0) {
+      slRow.style.display = 'flex';
+      const pct = Math.max(0, Math.min(100, (-net / this.stopLoss) * 100));
+      document.getElementById('sl-progress-fill').style.width = pct + '%';
+      document.getElementById('sl-progress-text').textContent = `${this.fmtShort(Math.max(0, -net))}/${this.fmtShort(this.stopLoss)}`;
+      document.getElementById('sl-progress-fill').classList.toggle('warn', pct >= 80);
+    } else slRow.style.display = 'none';
+  },
+
+  // Format đầy đủ có dấu chấm: 1.234.567
+  fmtFull(n) { return Number(Math.round(n||0)).toLocaleString('vi-VN'); },
+  // Format ngắn: 1.2M, 500K, 10K
+  fmtShort(n) {
+    n = Math.round(n||0);
+    const abs = Math.abs(n);
+    const sign = n < 0 ? '-' : '';
+    if (abs >= 1000000000) return sign + (abs/1000000000).toFixed(1).replace(/\.0$/,'') + 'B';
+    if (abs >= 1000000) return sign + (abs/1000000).toFixed(1).replace(/\.0$/,'') + 'M';
+    if (abs >= 1000) return sign + (abs/1000).toFixed(1).replace(/\.0$/,'') + 'K';
+    return sign + abs;
+  },
+
+  // ============ SETTINGS ============
+  toggleGear() {
+    document.getElementById('gear-btn').classList.toggle('active');
+    document.getElementById('gear-menu').classList.toggle('hidden');
+  },
+  toggleAuto() {
+    this.autoBet = !this.autoBet;
+    if (this.autoBet) this.stopTriggered = false;
+    const el = document.getElementById('toggle-auto');
+    el.textContent = this.autoBet ? 'ON' : 'OFF';
+    el.classList.toggle('on', this.autoBet);
+  },
+  toggleX2() {
+    this.martingale = !this.martingale;
+    if (!this.martingale) this.martingaleLevel = 0;
+    const el = document.getElementById('toggle-x2');
+    el.textContent = this.martingale ? 'ON' : 'OFF';
+    el.classList.toggle('on', this.martingale);
+  },
+  setStrategy(s) {
+    this.strategy = s;
+    document.querySelectorAll('.str-btn').forEach(b => b.classList.toggle('active', b.dataset.s === s));
+  },
+  formatMoneyInput(el) {
+    const raw = el.value.replace(/\D/g, '');
+    el.value = raw ? raw.replace(/\B(?=(\d{3})+(?!\d))/g, '.') : '';
+  },
+  setBetBase(v) {
+    const n = parseInt(String(v).replace(/\D/g, '')) || 10000;
+    this.baseBet = Math.max(1000, n);
+    document.getElementById('input-bet').value = this.fmtFull(this.baseBet);
+    this.updateStats();
+  },
+  setStopLoss(v) {
+    this.stopLoss = parseInt(String(v).replace(/\D/g, '')) || 0;
+    this.updateStats();
+  },
+  setStopWin(v) {
+    this.stopWin = parseInt(String(v).replace(/\D/g, '')) || 0;
+    this.updateStats();
+  }
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+  const passEl = document.getElementById('login-pass');
+  if (passEl) passEl.addEventListener('keydown', e => { if (e.key === 'Enter') APP.doLogin(); });
+  const userEl = document.getElementById('login-user');
+  if (userEl) userEl.addEventListener('keydown', e => { if (e.key === 'Enter') passEl.focus(); });
+});
+</script>
+</body>
+</html>
